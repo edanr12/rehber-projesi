@@ -14,8 +14,12 @@ public class HomeController : Controller
         _context = context;
     }
 
+    // Sadece yönetici görür, kullanıcı rehbere yönlenir
     public async Task<IActionResult> Index()
     {
+        if (!User.IsInRole("Admin"))
+            return RedirectToAction("Index", "Kisiler");
+
         ViewBag.KisiSayisi = await _context.Kisiler.CountAsync();
         ViewBag.BirimSayisi = await _context.Birimler.CountAsync();
         return View();

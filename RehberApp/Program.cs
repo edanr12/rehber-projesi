@@ -29,6 +29,23 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<RehberContext>();
     db.Database.Migrate();
+        // Eski yazılı ünvanları Ünvanlar listesine taşı
+    var eskiKayitlar = db.Kisiler
+        .Where(k => k.UnvanId == null && k.EskiUnvan != null && k.EskiUnvan != "")
+        .ToList();
+    foreach (var k in eskiKayitlar)
+    {
+        var ad = k.EskiUnvan!.Trim();
+        var unvan = db.Unvanlar.FirstOrDefault(u => u.Ad == ad);
+        if (unvan == null)
+        {
+            unvan = new RehberApp.Models.Unvan { Ad = ad };
+            db.Unvanlar.Add(unvan);
+            db.SaveChanges();
+        }
+        k.UnvanId = unvan.Id;
+    }
+    db.SaveChanges();
 
     if (!db.Kullanicilar.Any())
     {
@@ -67,7 +84,7 @@ app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
+  pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
 

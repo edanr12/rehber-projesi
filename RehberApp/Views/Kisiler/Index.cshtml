@@ -37,6 +37,7 @@
             <th>Telefon</th>
             <th>Ünvan</th>
             <th>Birim</th>
+            <th>Açıklama</th>
             <th style="width: 200px; white-space: nowrap;">İşlemler</th>
         </tr>
     </thead>
@@ -48,8 +49,9 @@
                 <td>@item.Soyad</td>
                 <td>@item.Eposta</td>
                 <td>@item.Telefon</td>
-                <td>@item.Unvan</td>
+                <td>@(item.Unvan?.Ad ?? "-")</td>
                 <td>@(item.Birim?.Ad ?? "-")</td>
+                <td style="max-width: 220px;" class="text-truncate" title="@item.Aciklama">@item.Aciklama</td>
                 <td class="text-nowrap">
                     <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Düzenle</a>
                     <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"

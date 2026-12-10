@@ -25,20 +25,28 @@
     </div>
     <div class="mb-3">
         <label asp-for="Telefon" class="form-label">Telefon</label>
-        <input asp-for="Telefon" class="form-control" />
+        <input asp-for="Telefon" class="form-control" maxlength="11" inputmode="numeric"
+       oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
         <span asp-validation-for="Telefon" class="text-danger"></span>
     </div>
     <div class="mb-3">
-        <label asp-for="Unvan" class="form-label">Ünvan</label>
-        <input asp-for="Unvan" class="form-control" />
-        <span asp-validation-for="Unvan" class="text-danger"></span>
-    </div>
+    <label asp-for="UnvanId" class="form-label">Ünvan</label>
+    <select asp-for="UnvanId" asp-items="ViewBag.UnvanId" class="form-select">
+        <option value="">-- Ünvan seçin --</option>
+    </select>
+    <span asp-validation-for="UnvanId" class="text-danger"></span>
+</div>
    <div class="mb-3">
     <label asp-for="BirimId" class="form-label">Birim</label>
     <select asp-for="BirimId" asp-items="ViewBag.BirimId" class="form-select">
         <option value="">-- Birim seçin --</option>
     </select>
     <span asp-validation-for="BirimId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Aciklama" class="form-label">Açıklama (isteğe bağlı)</label>
+    <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Aciklama" class="text-danger"></span>
 </div>
     <button type="submit" class="btn btn-primary">Kaydet</button>
     <a asp-action="Index" class="btn btn-secondary">Geri</a>

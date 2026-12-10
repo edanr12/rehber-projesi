@@ -38,17 +38,25 @@ namespace RehberApp.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Aciklama")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Ad")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("BirimId")
+                    b.Property<int?>("BirimId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Eposta")
                         .IsRequired()
                         .HasColumnType("TEXT");
+
+                    b.Property<string>("EskiUnvan")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("Unvan");
 
                     b.Property<string>("Soyad")
                         .IsRequired()
@@ -59,13 +67,14 @@ namespace RehberApp.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Unvan")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
+                    b.Property<int?>("UnvanId")
+                        .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 
                     b.HasIndex("BirimId");
+
+                    b.HasIndex("UnvanId");
 
                     b.ToTable("Kisiler");
                 });
@@ -94,18 +103,45 @@ namespace RehberApp.Migrations
                     b.ToTable("Kullanicilar");
                 });
 
+            modelBuilder.Entity("RehberApp.Models.Unvan", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Unvanlar");
+                });
+
             modelBuilder.Entity("RehberApp.Models.Kisi", b =>
                 {
                     b.HasOne("RehberApp.Models.Birim", "Birim")
                         .WithMany("Kisiler")
                         .HasForeignKey("BirimId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("RehberApp.Models.Unvan", "Unvan")
+                        .WithMany("Kisiler")
+                        .HasForeignKey("UnvanId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Birim");
+
+                    b.Navigation("Unvan");
                 });
 
             modelBuilder.Entity("RehberApp.Models.Birim", b =>
+                {
+                    b.Navigation("Kisiler");
+                });
+
+            modelBuilder.Entity("RehberApp.Models.Unvan", b =>
                 {
                     b.Navigation("Kisiler");
                 });
