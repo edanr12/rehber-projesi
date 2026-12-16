@@ -2,9 +2,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RehberApp.Data;
 using RehberApp.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace RehberApp.Controllers;
 
+[Authorize(Roles = "Admin")]
 public class BirimlerController : Controller
 {
     private readonly RehberContext _context;
