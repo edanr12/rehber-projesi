@@ -1,0 +1,99 @@
+@{
+    ViewData["Title"] = "Rapor";
+    var birimler = (IEnumerable<dynamic>)ViewBag.BirimDagilimi;
+    var unvanlar = (IEnumerable<dynamic>)ViewBag.UnvanDagilimi;
+    var sonlar = (List<RehberApp.Models.Kisi>)ViewBag.SonEklenenler;
+    int enBuyukBirim = birimler.Any() ? birimler.Max(b => (int)b.Sayi) : 1;
+    int enBuyukUnvan = unvanlar.Any() ? unvanlar.Max(u => (int)u.Sayi) : 1;
+    if (enBuyukBirim == 0) { enBuyukBirim = 1; }
+    if (enBuyukUnvan == 0) { enBuyukUnvan = 1; }
+}
+
+<h1 class="mb-4">Rapor</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm text-center"><div class="card-body">
+            <div class="display-6 fw-bold">@ViewBag.ToplamKisi</div>
+            <div class="text-muted">Toplam Kişi</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm text-center"><div class="card-body">
+            <div class="display-6 fw-bold">@ViewBag.ToplamBirim</div>
+            <div class="text-muted">Birim</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm text-center"><div class="card-body">
+            <div class="display-6 fw-bold">@ViewBag.ToplamUnvan</div>
+            <div class="text-muted">Ünvan</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm text-center"><div class="card-body">
+            <div class="display-6 fw-bold">@ViewBag.BirimsizKisi</div>
+            <div class="text-muted">Birimi Olmayan</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold">Birimlere Göre Kişi Sayısı</div>
+            <div class="card-body">
+                @foreach (var b in birimler)
+                {
+                    int yuzde = (int)b.Sayi * 100 / enBuyukBirim;
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small">
+                            <span>@b.Ad</span><strong>@b.Sayi</strong>
+                        </div>
+                        <div class="progress" style="height: 14px;">
+                            <div class="progress-bar" style="width: @(yuzde)%"></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold">Ünvanlara Göre Kişi Sayısı</div>
+            <div class="card-body">
+                @foreach (var u in unvanlar)
+                {
+                    int yuzde = (int)u.Sayi * 100 / enBuyukUnvan;
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small">
+                            <span>@u.Ad</span><strong>@u.Sayi</strong>
+                        </div>
+                        <div class="progress" style="height: 14px;">
+                            <div class="progress-bar bg-secondary" style="width: @(yuzde)%"></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mt-4">
+    <div class="card-header fw-semibold">Son Eklenen Kişiler</div>
+    <table class="table mb-0 align-middle">
+        <thead class="table-primary">
+            <tr><th>Ad Soyad</th><th>E-posta</th><th>Birim</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var k in sonlar)
+            {
+                <tr>
+                    <td>@k.Ad @k.Soyad</td>
+                    <td>@k.Eposta</td>
+                    <td>@(k.Birim?.Ad ?? "-")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

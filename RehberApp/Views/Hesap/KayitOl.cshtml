@@ -1,0 +1,68 @@
+@model RehberApp.Models.KayitModel
+
+@{
+    ViewData["Title"] = "Kayıt Ol";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm mt-4">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-4 text-center">Kayıt Ol</h2>
+
+                <form asp-action="KayitOl" method="post">
+                    <div class="mb-3">
+                        <label asp-for="AdSoyad" class="form-label">Ad Soyad</label>
+                        <input asp-for="AdSoyad" class="form-control" autofocus />
+                        <span asp-validation-for="AdSoyad" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Eposta" class="form-label">E-posta</label>
+                        <input asp-for="Eposta" type="email" class="form-control" />
+                        <span asp-validation-for="Eposta" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Sifre" class="form-label">Şifre</label>
+                        <input asp-for="Sifre" type="password" class="form-control" />
+                        <span asp-validation-for="Sifre" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="SifreTekrar" class="form-label">Şifre (Tekrar)</label>
+                        <input asp-for="SifreTekrar" type="password" class="form-control" />
+                        <span asp-validation-for="SifreTekrar" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="GuvenlikSorusu" class="form-label">Güvenlik Sorusu (şifre unutursan lazım olur)</label>
+                        <select asp-for="GuvenlikSorusu" class="form-select">
+                            <option value="">-- Soru seçin --</option>
+                            @foreach (var soru in RehberApp.Models.KayitModel.Sorular)
+                            {
+                                <option value="@soru">@soru</option>
+                            }
+                        </select>
+                        <span asp-validation-for="GuvenlikSorusu" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="GuvenlikCevabi" class="form-label">Güvenlik Cevabı</label>
+                        <input asp-for="GuvenlikCevabi" class="form-control" />
+                        <span asp-validation-for="GuvenlikCevabi" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="YoneticiKodu" class="form-label">Yönetici Kodu <span class="text-muted small">(sadece yöneticiler)</span></label>
+                        <input asp-for="YoneticiKodu" type="password" class="form-control" />
+                        <span asp-validation-for="YoneticiKodu" class="text-danger"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Kayıt Ol</button>
+                </form>
+
+                <p class="text-center mt-3 mb-0">
+                    Zaten hesabın var mı? <a asp-action="Giris">Giriş yap</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -8,6 +8,10 @@
             <div class="card-body p-4">
                 <h2 class="h4 mb-4 text-center">Giriş Yap</h2>
 
+                @if (TempData["Basari"] != null)
+                {
+                    <div class="alert alert-success">@TempData["Basari"]</div>
+                }
                 @if (ViewBag.Hata != null)
                 {
                     <div class="alert alert-danger">@ViewBag.Hata</div>
@@ -15,8 +19,8 @@
 
                 <form asp-action="Giris" method="post">
                     <div class="mb-3">
-                        <label class="form-label" for="kullaniciAdi">Kullanıcı Adı</label>
-                        <input class="form-control" id="kullaniciAdi" name="kullaniciAdi" autofocus />
+                        <label class="form-label" for="eposta">E-posta</label>
+                        <input class="form-control" id="eposta" name="eposta" type="email" autofocus />
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="sifre">Şifre</label>
@@ -24,6 +28,9 @@
                     </div>
                     <button type="submit" class="btn btn-primary w-100">Giriş</button>
                 </form>
+
+                <p class="text-center mt-3 mb-1"><a asp-action="SifreUnuttum">Şifremi unuttum</a></p>
+                <p class="text-center mb-0">Hesabın yok mu? <a asp-action="KayitOl">Kayıt ol</a></p>
             </div>
         </div>
     </div>

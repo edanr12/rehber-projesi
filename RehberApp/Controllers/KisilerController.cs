@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using RehberApp.Data;
 using RehberApp.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace RehberApp.Controllers;
 
@@ -26,7 +27,33 @@ public class KisilerController : Controller
         var unvanlar = await _context.Unvanlar.OrderBy(u => u.Ad).ToListAsync();
         ViewBag.UnvanId = new SelectList(unvanlar, "Id", "Ad", seciliUnvanId);
     }
+       // Aynı e-posta veya telefonla başka kayıt var mı? Varsa hata ekler.
+    private async Task<bool> MukerrerVarMi(Kisi kisi)
+    {
+        var e = (kisi.Eposta ?? "").Trim().ToLower();
+        var t = (kisi.Telefon ?? "").Trim();
+        var mukerrer = false;
 
+        var ayniEposta = await _context.Kisiler
+            .FirstOrDefaultAsync(k => k.Id != kisi.Id && k.Eposta.ToLower() == e);
+        if (ayniEposta != null)
+        {
+            ModelState.AddModelError(nameof(kisi.Eposta),
+                $"Bu e-posta zaten kayıtlı: {ayniEposta.Ad} {ayniEposta.Soyad}");
+            mukerrer = true;
+        }
+
+        var ayniTelefon = await _context.Kisiler
+            .FirstOrDefaultAsync(k => k.Id != kisi.Id && k.Telefon == t);
+        if (ayniTelefon != null)
+        {
+            ModelState.AddModelError(nameof(kisi.Telefon),
+                $"Bu telefon zaten kayıtlı: {ayniTelefon.Ad} {ayniTelefon.Soyad}");
+            mukerrer = true;
+        }
+
+        return mukerrer;
+    }
     private IQueryable<Kisi> Filtrele(string? arama, int? birimId)
     {
         var sorgu = _context.Kisiler
@@ -102,18 +129,24 @@ public class KisilerController : Controller
     }
 
     // Ekleme formu
-    public async Task<IActionResult> Create()
-    {
+   // Ekleme formu
+[Authorize(Roles = "Admin")]
+public async Task<IActionResult> Create()
+{
         await BirimleriYukle();
         await UnvanlariYukle();
         return View();
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Create(
         [Bind("Ad,Soyad,Eposta,Telefon,UnvanId,BirimId,Aciklama")] Kisi kisi)
     {
+                 if (ModelState.IsValid)
+            await MukerrerVarMi(kisi);
+
         if (!ModelState.IsValid)
         {
             await BirimleriYukle(kisi.BirimId);
@@ -126,7 +159,7 @@ public class KisilerController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Düzenleme formu
+       // Düzenleme formu
     public async Task<IActionResult> Edit(int id)
     {
         var kisi = await _context.Kisiler.FindAsync(id);
@@ -144,6 +177,26 @@ public class KisilerController : Controller
     {
         if (id != kisi.Id) return NotFound();
 
+        // Kullanıcı sadece açıklamayı değiştirebilir
+        if (!User.IsInRole("Admin"))
+        {
+            var mevcut = await _context.Kisiler.FindAsync(id);
+            if (mevcut == null) return NotFound();
+
+            if (kisi.Aciklama != null && kisi.Aciklama.Length > 500)
+            {
+                ModelState.AddModelError(nameof(kisi.Aciklama), "Açıklama en fazla 500 karakter olabilir.");
+                await BirimleriYukle(mevcut.BirimId);
+                await UnvanlariYukle(mevcut.UnvanId);
+                return View(mevcut);
+            }
+
+            mevcut.Aciklama = kisi.Aciklama;
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
+                  if (ModelState.IsValid)
+            await MukerrerVarMi(kisi); 
         if (!ModelState.IsValid)
         {
             await BirimleriYukle(kisi.BirimId);
@@ -159,6 +212,7 @@ public class KisilerController : Controller
     // Silme
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
         var kisi = await _context.Kisiler.FindAsync(id);

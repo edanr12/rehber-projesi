@@ -27,12 +27,18 @@
                        <a class="nav-link text-white" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                        </li>
                    }
-                        <li class="nav-item">
-                          <a class="nav-link text-white" asp-controller="Birimler" asp-action="Index">Birimler</a>
-                        </li>
-                        <li class="nav-item">
-                         <a class="nav-link text-white" asp-controller="Unvanlar" asp-action="Index">Ünvanlar</a>
-                         </li>
+                        @if (User.IsInRole("Admin"))
+{
+    <li class="nav-item">
+        <a class="nav-link text-white" asp-controller="Birimler" asp-action="Index">Birimler</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link text-white" asp-controller="Unvanlar" asp-action="Index">Ünvanlar</a>
+    </li>
+        <li class="nav-item">
+        <a class="nav-link text-white" asp-controller="Rapor" asp-action="Index">Rapor</a>
+    </li>
+}
                         <li class="nav-item">
                            <a class="nav-link text-white" asp-controller="Kisiler" asp-action="Index">Rehber</a>
                         </li>

@@ -7,7 +7,10 @@
 <h1>Rehber</h1>
 
 <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+@if (User.IsInRole("Admin"))
+{
     <a asp-action="Create" class="btn btn-primary">Yeni Kişi Ekle</a>
+}
 
    <form asp-action="Index" method="get" class="d-flex flex-wrap gap-2">
     <input type="text" name="arama" value="@ViewBag.Arama"
@@ -54,10 +57,13 @@
                 <td style="max-width: 220px;" class="text-truncate" title="@item.Aciklama">@item.Aciklama</td>
                 <td class="text-nowrap">
                     <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Düzenle</a>
-                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
-                          onsubmit="return confirm('Bu kişiyi silmek istediğinize emin misiniz?');">
-                        <button type="submit" class="btn btn-sm btn-danger">Sil</button>
-                    </form>
+                    @if (User.IsInRole("Admin"))
+{
+    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+          onsubmit="return confirm('Bu kişiyi silmek istediğinize emin misiniz?');">
+        <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+    </form>
+}
                 </td>
             </tr>
         }

@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "Şifremi Unuttum";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-5 col-lg-4">
+        <div class="card shadow-sm mt-5">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-3 text-center">Şifremi Unuttum</h2>
+                <p class="text-muted small">Kayıtlı e-posta adresinizi yazın, güvenlik sorunuz gösterilecek.</p>
+
+                @if (ViewBag.Hata != null)
+                {
+                    <div class="alert alert-danger">@ViewBag.Hata</div>
+                }
+
+                <form asp-action="SifreUnuttum" method="post">
+                    <div class="mb-3">
+                        <label class="form-label" for="eposta">E-posta</label>
+                        <input class="form-control" id="eposta" name="eposta" type="email" autofocus />
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Devam</button>
+                </form>
+
+                <p class="text-center mt-3 mb-0"><a asp-action="Giris">Girişe dön</a></p>
+            </div>
+        </div>
+    </div>
+</div>

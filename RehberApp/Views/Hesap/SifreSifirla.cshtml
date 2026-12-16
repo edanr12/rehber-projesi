@@ -1,0 +1,44 @@
+@model RehberApp.Models.SifreSifirlaModel
+
+@{
+    ViewData["Title"] = "Yeni Şifre";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-5 col-lg-4">
+        <div class="card shadow-sm mt-5">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-3 text-center">Yeni Şifre Belirle</h2>
+
+                <form asp-action="SifreSifirla" method="post">
+                    <input type="hidden" asp-for="Eposta" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Güvenlik Sorusu</label>
+                        <div class="form-control-plaintext fw-semibold">@Model.Soru</div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Cevap" class="form-label">Cevabınız</label>
+                        <input asp-for="Cevap" class="form-control" autofocus />
+                        <span asp-validation-for="Cevap" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="YeniSifre" class="form-label">Yeni Şifre</label>
+                        <input asp-for="YeniSifre" type="password" class="form-control" />
+                        <span asp-validation-for="YeniSifre" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="YeniSifreTekrar" class="form-label">Yeni Şifre (Tekrar)</label>
+                        <input asp-for="YeniSifreTekrar" type="password" class="form-control" />
+                        <span asp-validation-for="YeniSifreTekrar" class="text-danger"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Şifreyi Güncelle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
